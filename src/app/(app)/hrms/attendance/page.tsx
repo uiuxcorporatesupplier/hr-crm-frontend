@@ -60,9 +60,10 @@ function Daily({ initial }: { initial?: string }) {
   );
 }
 
-function SheetRow({employee,month}:{employee:{employeeId:string;employeeName:string;employeeCode:string};month:string}) {
+function SheetRow({employee,month}:{employee:{employeeId:string;employeeName:string;employeeCode:string;days?:AttendanceDay[]};month:string}) {
   const {fmt}=useSession();
-  const state=useApi<{days:{date:string;status:string;checkInAt:string|null;checkOutAt:string|null;note?:string}[]}>(`/hrms/attendance/monthly?month=${month}&employeeId=${employee.employeeId}`);
+  const fallback=useApi<{days:AttendanceDay[]}>(employee.days?null:`/hrms/attendance/monthly?month=${month}&employeeId=${employee.employeeId}`);
+  const state=employee.days?{data:{days:employee.days},error:undefined,loading:false}:fallback;
   const count=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
   return <tr><th style={{position:'sticky',left:0,background:'#fff',padding:12,textAlign:'left',minWidth:180,borderBottom:'1px solid #e2e8f0',zIndex:1}}>{employee.employeeName}<small style={{display:'block',color:'#64748b'}}>{employee.employeeCode}</small></th>{Array.from({length:count},(_,i)=>{const d=state.data?.days.find(d=>d.date===`${month}-${String(i+1).padStart(2,'0')}`);return <td key={i} title={state.error??d?.note??d?.status} style={{padding:8,textAlign:'center',minWidth:72,border:'1px solid #e2e8f0',fontSize:12,whiteSpace:'nowrap'}}>{!d?(state.error?'Error':state.loading?'…':'—'):d.checkInAt||d.checkOutAt?<>{d.checkInAt?fmt.time(d.checkInAt):'—'}<br/>{d.checkOutAt?fmt.time(d.checkOutAt):'—'}</>:d.note?.includes('status: NA')?'NA':({present:'P',absent:'A',day_off:'WO',holiday:'H',leave:'L',half_day:'HD'}[d.status]??'—')}</td>;})}</tr>;
 }
