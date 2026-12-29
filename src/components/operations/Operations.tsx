@@ -14,6 +14,7 @@ import { useList } from '@/hooks/useList';
 import { useAction } from '@/hooks/useAction';
 import { useArchive } from '@/hooks/useArchive';
 import { api } from '@/services/api';
+import { CandidateDocuments } from './CandidateDocuments';
 import styles from './Operations.module.css';
 export type Row = {id:string;[key:string]:any};
 interface Resource {key:string;title:string;module:string;canWrite:boolean;canManage:boolean;fields:(Omit<FormField,'type'|'options'>&{type:string;relation?:string;options?:string[]})[];statuses:string[];transitions:Record<string,string[]>;lines?:boolean;checklist?:boolean}
@@ -25,7 +26,7 @@ export function Operations({feature}:{feature:string}) {
 function ResourceTable({resource:r}:{resource:Resource}) {
   const {fmt,can}=useSession(),params=useSearchParams();
   const path=`/operations/${r.key}`,list=useList<Row>(path,{sort:'createdAt:desc'});
-  const [edit,setEdit]=useState<Row|null|undefined>(undefined),[view,setView]=useState<Row|null>(null),[transition,setTransition]=useState<Row|null>(null),[importing,setImporting]=useState(false);
+  const [edit,setEdit]=useState<Row|null|undefined>(undefined),[view,setView]=useState<Row|null>(null),[transition,setTransition]=useState<Row|null>(null),[importing,setImporting]=useState(false),[documents,setDocuments]=useState<Row|null>(null);
   const archive=useArchive(path,r.title,list.reload);
   useEffect(()=>{if(params.get('new')==='1'&&r.canWrite)setEdit(null);},[params,r.canWrite]);
   const locked=(row:Row)=>r.key==='payments'||(['quotations','invoices','reviews'].includes(r.key)&&row.status!=='draft')||(r.key==='expenses'&&row.status!=='submitted')||(['lifecycle','projects'].includes(r.key)&&row.status==='completed');
@@ -43,12 +44,14 @@ function ResourceTable({resource:r}:{resource:Resource}) {
       {header:'Date',render:d=>formatDate((d.dueDate??d.endDate??d.date??d.expiryDate??d.createdAt)?.slice(0,10))}
     ]} actions={d=><>
       <Button variant="ghost" size="sm" onClick={()=>setView(d)}>View</Button>
+      {r.key==='candidates'&&r.canManage&&<Button variant="ghost" size="sm" onClick={()=>setDocuments(d)}>Documents</Button>}
       {r.canWrite&&!d.archived&&!locked(d)&&<Button variant="ghost" size="sm" onClick={()=>setEdit(d)}>Edit</Button>}
       {!d.archived&&r.transitions[d.status]?.length>0&&(r.canManage||r.module==='crm'&&r.canWrite||r.key==='reviews'&&d.status==='submitted')&&<Button variant="ghost" size="sm" onClick={()=>setTransition(d)}>Change status</Button>}
       {r.canWrite&&r.key!=='payments'&&<Button variant="ghost" size="sm" onClick={()=>archive(d,d.title)}>{d.archived?'Restore':'Archive'}</Button>}
     </>}/>
     {edit!==undefined&&<ResourceEditor resource={r} record={edit??undefined} onClose={()=>setEdit(undefined)} onSaved={list.reload}/>}
     {view&&<Dialog open title={view.title} onClose={()=>setView(null)}><div className={styles.print}><p>{view.reference} · {words(view.status)}</p><DetailList items={r.fields.map(f=>[f.label,f.type==='money'?fmt.money(view[f.name]??0):view[`${f.name}Label`]??String(view[f.name]??'—')])}/>{view.lines&&<SimpleTable label="Line items" head={['Description','Quantity','Unit price','Amount']}>{view.lines.map((l:any,i:number)=><tr key={i}><td>{l.description}</td><td>{l.quantity}</td><td>{fmt.money(l.unitPrice)}</td><td>{fmt.money(l.unitPrice*l.quantity)}</td></tr>)}</SimpleTable>}{view.total!=null&&<DetailList items={['subtotal','discount','tax','total','paidAmount'].map(k=>[words(k),fmt.money(view[k]??0)])}/>} {view.checklist&&<ul>{view.checklist.map((c:any,i:number)=><li key={i}>{c.done?'✓':'○'} {c.title}</li>)}</ul>} {view.decisionReason&&<p>Decision: {view.decisionReason}</p>}</div>{r.lines&&<Button onClick={()=>window.print()}>Print statement</Button>}</Dialog>}
+    {documents&&<CandidateDocuments candidate={documents} onClose={()=>setDocuments(null)}/>}
     {transition&&<Transition resource={r} row={transition} onClose={()=>setTransition(null)} onSaved={list.reload}/>}
     {importing&&<ImportDialog resource={r} onClose={()=>setImporting(false)} onSaved={list.reload}/>}
   </>;

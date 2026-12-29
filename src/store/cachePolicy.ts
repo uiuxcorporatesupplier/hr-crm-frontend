@@ -55,7 +55,7 @@ export function canonicalPath(path: string) {
 export function policy(path: string) {
   const resource = resourceOf(path);
   const sensitive = /^(payroll|users|expenses|reviews|payments|invoices|quotations|audit-logs|hr-report|hrms-dashboard)$/.test(resource)
-    || path.includes('/salary') || /^\/hrms\/employees\/(?!options)/.test(path);
+    || path.includes('/salary') || path.includes('/documents') || /^\/hrms\/employees\/(?!options)/.test(path);
   const live = ['notifications', 'reminders', 'hrms-dashboard', 'crm-dashboard', 'overview'].includes(resource)
     || path === '/hrms/attendance/today';
   return {

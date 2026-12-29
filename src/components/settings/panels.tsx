@@ -126,7 +126,7 @@ export function DataExport() {
   return (
     <Card title="Download all company data" subtitle="One JSON file with every record, including salaries">
       <div className={layout.stack}>
-        <p>Keep the file somewhere private. Each download is recorded in the audit history. To export a single list, use Export CSV on its page.</p>
+        <p>Keep the file somewhere private. Each download is recorded in the audit history. To export a single list, use Export CSV on its page. Files uploaded for candidates are listed here but not included; download them from the candidate.</p>
         <div><Button icon={Download} busy={busy} onClick={() => run(() => download('/settings/export'), 'Company data downloaded.')}>Download company data</Button></div>
         <p className={layout.muted}>This file is for reading and cannot be restored. For a backup you can restore, follow “Backup and restore” in the README.</p>
       </div>

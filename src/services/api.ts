@@ -34,7 +34,7 @@ async function request(method: Method, path: string, body?: unknown, signal?: Ab
   const user = firebaseAuth().currentUser;
   if (!user) throw new ApiRequestError(401, 'UNAUTHORIZED', 'Please sign in to continue.');
   const branding = (method === 'PATCH' && path === '/settings') || (method === 'PUT' && path === '/settings/logo');
-  const timeout = AbortSignal.timeout(path.startsWith('/hrms/attendance/import/') ? 90000 : 30000);
+  const timeout = AbortSignal.timeout(path.startsWith('/hrms/attendance/import/') ? 90000 : path.includes('/documents') ? 120000 : 30000);
   const active = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const attempt = async (refresh: boolean) => progress && body instanceof FormData
     ? sendFile(BASE + path, body, await user.getIdToken(refresh), active, progress)
@@ -86,7 +86,9 @@ export async function getBranding(signal: AbortSignal) {
 /** Fetches with the auth header, then saves the file under the name the server chose. */
 export async function download(path: string): Promise<void> {
   const res = await request('GET', path);
-  const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'export';
+  const disposition = res.headers.get('content-disposition') ?? '';
+  const encoded = /filename\*=UTF-8''([^;]+)/.exec(disposition)?.[1];
+  const name = encoded ? decodeURIComponent(encoded) : /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'export';
   const url = URL.createObjectURL(await res.blob());
   const link = document.createElement('a');
   link.href = url; link.download = name;
