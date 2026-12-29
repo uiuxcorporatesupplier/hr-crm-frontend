@@ -31,8 +31,14 @@ export const queries = createApi({
   refetchOnFocus: true,
   invalidationBehavior: 'delayed',
   endpoints: build => ({
-    records: build.query<ApiResult<unknown>, ReadRequest>({ ...shared, keepUnusedDataFor: 60 }),
-    restricted: build.query<ApiResult<unknown>, ReadRequest>({ ...shared, keepUnusedDataFor: 0 }),
+    // Keep every API read in the RTK cache. The uid is part of the query key,
+    // so data can never be reused across accounts. Mutations invalidate the
+    // affected resource through WRITE_EVENT and the cross-tab channel.
+    records: build.query<ApiResult<unknown>, ReadRequest>({ ...shared, keepUnusedDataFor: 300 }),
+    // Restricted records are cached briefly as well. This prevents duplicate
+    // requests while navigating, while clearPrivateData() still removes them
+    // immediately on sign-out or permission changes.
+    restricted: build.query<ApiResult<unknown>, ReadRequest>({ ...shared, keepUnusedDataFor: 60 }),
   }),
 });
 

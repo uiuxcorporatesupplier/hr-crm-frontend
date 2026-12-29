@@ -60,7 +60,9 @@ export function policy(path: string) {
     || path === '/hrms/attendance/today';
   return {
     sensitive,
-    refetchOnMountOrArgChange: sensitive ? 15 : resource === 'catalog' ? 300 : live ? 15 : 30,
+    // Serve cached data immediately and revalidate only after this TTL.
+    // This applies consistently to HRMS and CRM reads.
+    refetchOnMountOrArgChange: sensitive ? 30 : resource === 'catalog' ? 300 : live ? 30 : 60,
     pollingInterval: live ? 120_000 : 0,
     skipPollingIfUnfocused: true,
   };
