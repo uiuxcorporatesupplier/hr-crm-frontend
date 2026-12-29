@@ -11,10 +11,12 @@
 .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; background: var(--accent-light); font-size: 13px; }
 .bulk select { min-height: 34px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); padding: 0 8px; }
 .scroll { position: relative; overflow-x: auto; }
-.scroll table { width: 100%; border-collapse: collapse; }
+.scroll table { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: auto; }
 .scroll th { padding: 10px 16px; text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap; }
 .scroll th button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font-weight: 500; color: inherit; }
-.scroll td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.scroll td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; white-space: nowrap; }
+.scroll td > div { min-width: 0; }
+.scroll td .sub { white-space: nowrap; }
 .scroll tbody tr:last-child td { border-bottom: 0; }
 .scroll tbody tr:hover { background: #fafcfe; }
 .scroll .alignRight { text-align: right; font-variant-numeric: tabular-nums; }
@@ -30,4 +32,5 @@
 .link { font-weight: 500; border: 0; background: none; padding: 0; text-align: left; }
 .link:hover { color: var(--accent-text); text-decoration: underline; }
 .person { display: flex; align-items: center; gap: 10px; }
-@media (max-width: 760px) { .scroll .secondary { display: none; } .search { max-width: none; flex-basis: 100%; } .scroll th, .scroll td { padding-inline: 12px; } }
+@media (max-width: 1100px) { .scroll table { min-width: 900px; } .scroll th, .scroll td { padding-inline: 11px; } }
+@media (max-width: 760px) { .scroll .secondary { display: none; } .search { max-width: none; flex-basis: 100%; } .scroll table { min-width: 700px; } .scroll th, .scroll td { padding-inline: 10px; } }

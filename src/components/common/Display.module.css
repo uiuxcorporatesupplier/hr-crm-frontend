@@ -29,7 +29,7 @@ a.stat:hover { border-color: var(--accent); box-shadow: 0 4px 12px rgb(15 23 42 
 .statNote[data-attention] { font-weight: 500; color: var(--warning-text); }
 
 .pageHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-.pageHeader h1 { font-size: 22px; }
+.pageHeader h1 { font-size: clamp(20px, 1.45vw, 24px); }
 .pageHeader p { color: var(--muted); }
 .pageActions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 620px) { .pageActions:has(> nav) { width: 100%; } }
