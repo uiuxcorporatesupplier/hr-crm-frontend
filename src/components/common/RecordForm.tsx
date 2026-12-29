@@ -1,9 +1,10 @@
 'use client';
+import { X } from 'lucide-react';
 import { useState, type ReactNode, type FormEvent } from 'react';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useSession } from '@/context/SessionContext';
 import { ApiRequestError, messageOf } from '@/services/api';
-import { Button } from './Button';
+import { Button, IconButton } from './Button';
 import { Dialog } from './Dialog';
 import { Field } from './Field';
 import { RecordPicker } from './RecordPicker';
@@ -17,12 +18,15 @@ export interface FormField {
   options?: { value: string; label: string }[];
   /** For pickers: which records to search. */
   source?: 'customers' | 'leads';
+  /** For selects: text of an extra choice that lets the user type a new value. It is submitted as `new:<text>`. */
+  custom?: string;
   half?: boolean;
   help?: string;
   max?: number;
   disabled?: boolean;
   visible?: (values: Record<string, string>) => boolean;
 }
+export const NEW_VALUE = 'new:';
 export type FormValues = Record<string, string | number | null>;
 
 interface Props {
@@ -57,6 +61,7 @@ export function RecordForm({ children, title, fields, initial, submitLabel = 'Sa
     for (const f of shown) {
       const v = values[f.name]!.trim();
       if (!v) { if (f.required) found[f.name] = `${f.label} is required.`; continue; }
+      if (f.custom && v === NEW_VALUE) found[f.name] = `Enter the ${f.label.toLowerCase()} name.`;
       if (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(v)) found[f.name] = 'Enter a valid email address.';
       if (f.type === 'money' && (!/^\d+(\.\d+)?$/.test(v) || (v.split('.')[1]?.length ?? 0) > fmt.digits)) found[f.name] = 'Enter a valid amount.';
       if (f.type === 'number' && !/^\d+$/.test(v)) found[f.name] = 'Enter a whole number.';
@@ -103,10 +108,17 @@ export function RecordForm({ children, title, fields, initial, submitLabel = 'Sa
                   const common = { ...p, value: values[f.name], disabled: f.disabled, onChange: (e: { target: { value: string } }) => set(f.name, e.target.value) };
                   if (f.type === 'textarea') return <textarea {...common} rows={3} maxLength={f.max ?? 2000} />;
                   if (f.type === 'picker') return <RecordPicker {...p} source={f.source!} value={values[f.name]!} initialLabel={String(source[`${f.name}Label`] ?? '')} onChange={(id) => set(f.name, id)} />;
+                  if (f.custom && values[f.name]!.startsWith(NEW_VALUE)) return (
+                    <div className={styles.custom}>
+                      <input {...common} value={values[f.name]!.slice(NEW_VALUE.length)} onChange={(e) => set(f.name, NEW_VALUE + e.target.value)} placeholder={`Type ${f.label.toLowerCase()} name`} maxLength={f.max ?? 80} autoComplete="off" autoFocus />
+                      <IconButton icon={X} label={`Choose ${f.label.toLowerCase()} from the list`} onClick={() => set(f.name, '')} />
+                    </div>
+                  );
                   if (f.type === 'select') return (
                     <select {...common}>
                       {(!f.required || !values[f.name]) && <option value="">{f.required ? 'Select…' : 'None'}</option>}
                       {f.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      {f.custom && <option value={NEW_VALUE}>{f.custom}</option>}
                     </select>
                   );
                   const type = f.type === 'datetime' ? 'datetime-local' : f.type === 'money' || f.type === 'number' ? 'text' : f.type ?? 'text';

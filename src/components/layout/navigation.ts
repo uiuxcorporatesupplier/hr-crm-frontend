@@ -1,4 +1,4 @@
-import { BarChart3, Banknote, BriefcaseBusiness, CalendarCheck, CalendarDays, CircleUser, ClipboardList, Contact, Handshake, LayoutDashboard, ListTodo, PhoneCall, Plane, Target, UserCog, Users, type LucideIcon } from 'lucide-react';
+import { BarChart3, Banknote, BriefcaseBusiness, Building2, CalendarCheck, CalendarDays, CircleUser, ClipboardList, Contact, Handshake, LayoutDashboard, ListTodo, PhoneCall, Plane, Target, UserCog, Users, type LucideIcon } from 'lucide-react';
 import type { ModuleName } from '@/types';
 
 export interface NavItem { href: string; label: string; icon: LucideIcon; perm?: string }
@@ -7,7 +7,7 @@ export interface NavSection { title?: string; items: NavItem[] }
 export const NAVIGATION: Record<ModuleName, NavSection[]> = {
   hrms: [
     { items: [{ href: '/hrms/dashboard', label: 'Dashboard', icon: LayoutDashboard }] },
-    { title: 'People', items: [{ href: '/hrms/employees', label: 'Employees', icon: Users, perm: 'employees.manage' }, { href: '/hrms/hr-managers', label: 'HR / Managers', icon: UserCog, perm: 'users.manage' }, { href: '/profile', label: 'My profile', icon: CircleUser }] },
+    { title: 'People', items: [{ href: '/hrms/employees', label: 'Employees', icon: Users, perm: 'employees.manage' }, { href: '/hrms/departments', label: 'Departments', icon: Building2, perm: 'employees.manage' }, { href: '/hrms/hr-managers', label: 'HR / Managers', icon: UserCog, perm: 'users.manage' }, { href: '/profile', label: 'My profile', icon: CircleUser }] },
     { title: 'Time', items: [{ href: '/hrms/attendance', label: 'Attendance', icon: CalendarCheck, perm: 'hrms.self' }, { href: '/hrms/leaves', label: 'Leave', icon: Plane, perm: 'hrms.self' }, { href: '/hrms/holidays', label: 'Holidays', icon: CalendarDays }] },
     { title: 'Work', items: [{ href: '/hrms/tasks', label: 'Tasks', icon: ListTodo, perm: 'hrms.self' }, { href: '/hrms/payroll', label: 'Payroll', icon: Banknote, perm: 'hrms.self' }] },
   ],

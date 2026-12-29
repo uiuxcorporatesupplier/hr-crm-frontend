@@ -1,7 +1,8 @@
 'use client';
+import { useRef } from 'react';
 import { Dialog } from '@/components/common/Dialog';
 import { ErrorState } from '@/components/common/Display';
-import { RecordForm, withoutEmpty, type FormField, type FormValues } from '@/components/common/RecordForm';
+import { NEW_VALUE, RecordForm, withoutEmpty, type FormField, type FormValues } from '@/components/common/RecordForm';
 import { useSession } from '@/context/SessionContext';
 import { useApi } from '@/hooks/useApi';
 import { ATTENDANCE_STATUS, EMPLOYEE_STATUS, EMPLOYMENT_TYPES, LEAVE_TYPES, PRIORITIES, TASK_STATUS, leaveLabel, options } from '@/lib/labels';
@@ -16,8 +17,33 @@ export function useEmployeeOptions(enabled = true) {
 }
 const save = (path: string, id: string | undefined, values: FormValues) => (id ? api('PATCH', `${path}/${id}`, values) : api('POST', path, withoutEmpty(values)));
 
-export function EmployeeForm({ record, onClose, onSaved }: FormProps<Employee>) {
+/** Saves names typed into the department and designation boxes, and swaps them for their IDs. */
+function useTypedNames() {
+  const { departments, designations, refresh } = useSession();
+  // Kept so that saving again after an error does not add the same name twice.
+  const added = useRef(new Map<string, string>());
+  const resolve = async (values: FormValues) => {
+    const output = { ...values };
+    for (const [field, collection, list] of [['departmentId', 'departments', departments], ['designationId', 'designations', designations]] as const) {
+      const value = output[field];
+      if (typeof value !== 'string' || !value.startsWith(NEW_VALUE)) continue;
+      const name = value.slice(NEW_VALUE.length).trim();
+      const key = `${collection}:${name.toLowerCase()}`;
+      let id = added.current.get(key) ?? list.find((d) => !d.archived && d.name.toLowerCase() === name.toLowerCase())?.id;
+      if (!id) {
+        id = (await api<{ id: string }>('POST', `/settings/${collection}`, { name })).data.id;
+        added.current.set(key, id);
+      }
+      output[field] = id;
+    }
+    return output;
+  };
+  return { resolve, finish: () => { if (added.current.size) void refresh(); } };
+}
+
+export function EmployeeForm({ record, defaults, onClose, onSaved }: FormProps<Employee> & { defaults?: Partial<Employee> }) {
   const { departments, designations } = useSession();
+  const names = useTypedNames();
   const employees = useEmployeeOptions();
   const pick = (list: typeof departments, current?: string | null) => list.filter((d) => !d.archived || d.id === current).map((d) => ({ value: d.id, label: d.name }));
   const fields: FormField[] = [
@@ -26,8 +52,8 @@ export function EmployeeForm({ record, onClose, onSaved }: FormProps<Employee>) 
     { name: 'joiningDate', label: 'Joining date', type: 'date', required: true, half: true },
     { name: 'email', label: 'Email', type: 'email', half: true },
     { name: 'phone', label: 'Phone number', type: 'tel', half: true, max: 30 },
-    { name: 'departmentId', label: 'Department', type: 'select', options: pick(departments, record?.departmentId), half: true },
-    { name: 'designationId', label: 'Designation', type: 'select', options: pick(designations, record?.designationId), half: true },
+    { name: 'departmentId', label: 'Department', type: 'select', options: pick(departments, record?.departmentId), custom: '+ Add new department', half: true },
+    { name: 'designationId', label: 'Designation', type: 'select', options: pick(designations, record?.designationId), custom: '+ Add new designation', half: true },
     { name: 'employmentType', label: 'Employment type', type: 'select', options: options(EMPLOYMENT_TYPES), required: true, half: true },
     { name: 'status', label: 'Employment status', type: 'select', options: options(EMPLOYEE_STATUS), required: true, half: true },
     { name: 'reportingManagerId', label: 'Reporting manager', type: 'select', options: employees.filter((e) => e.value !== record?.id), half: true },
@@ -37,7 +63,7 @@ export function EmployeeForm({ record, onClose, onSaved }: FormProps<Employee>) 
     { name: 'emergencyContactPhone', label: 'Emergency contact phone', type: 'tel', half: true, max: 30 },
     { name: 'internalNotes', label: 'Internal notes', type: 'textarea', help: 'Only visible to HR and the owner.' },
   ];
-  return <RecordForm title={record ? 'Edit employee' : 'Add employee'} fields={fields} initial={record ?? { status: 'active', employmentType: 'full_time' }} submitLabel={record ? 'Save changes' : 'Add employee'} successMessage={record ? 'Employee updated.' : 'Employee added.'} onClose={onClose} onSaved={onSaved} onSubmit={(v) => save('/hrms/employees', record?.id, v)} />;
+  return <RecordForm title={record ? 'Edit employee' : 'Add employee'} fields={fields} initial={record ?? { status: 'active', employmentType: 'full_time', ...defaults }} submitLabel={record ? 'Save changes' : 'Add employee'} successMessage={record ? 'Employee updated.' : 'Employee added.'} onClose={() => { names.finish(); onClose(); }} onSaved={onSaved} onSubmit={async (v) => save('/hrms/employees', record?.id, await names.resolve(v))} />;
 }
 
 export function SalaryForm({ employeeId, current, onClose, onSaved }: { employeeId: string; current: number | null; onClose: () => void; onSaved: () => void }) {
@@ -116,9 +142,9 @@ export function HolidayForm({ record, onClose, onSaved }: FormProps<Holiday>) {
 }
 
 /** List rows leave out internal notes, so the full record is loaded before editing. */
-export function EmployeeEditor({ record, onClose, onSaved }: FormProps<Employee>) {
+export function EmployeeEditor({ record, defaults, onClose, onSaved }: FormProps<Employee> & { defaults?: Partial<Employee> }) {
   const { data, error } = useApi<Employee>(record ? `/hrms/employees/${record.id}` : null);
   if (record && error) return <Dialog open title="Edit employee" onClose={onClose}><ErrorState message={error} /></Dialog>;
   if (record && !data) return null;
-  return <EmployeeForm record={data} onClose={onClose} onSaved={onSaved} />;
+  return <EmployeeForm record={data} defaults={defaults} onClose={onClose} onSaved={onSaved} />;
 }
