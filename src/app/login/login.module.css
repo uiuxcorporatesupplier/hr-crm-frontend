@@ -1,0 +1,57 @@
+.page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100dvh; background: var(--card); }
+
+/* Photo side. The shade only keeps the white text readable. */
+.panel { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 40px; padding: 40px; background: #0a3d3a; color: #fff; }
+@media (min-width: 901px) { .panel { background: linear-gradient(to top, rgb(5 40 38 / 0.94) 14%, rgb(5 40 38 / 0.72) 34%, rgb(5 40 38 / 0) 58%), url('/login-side.webp') center bottom / cover, #0a3d3a; } }
+.brand { display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 10px; border-radius: 12px; background: #fff; color: var(--text); font-size: 15px; font-weight: 600; box-shadow: 0 4px 16px rgb(5 40 38 / 0.18); }
+.brand img { flex: none; width: 36px; height: 36px; object-fit: contain; }
+/* On the photo the brand is hidden; on tablet and phone it is the header. */
+@media (min-width: 901px) { .panel { justify-content: flex-end; } .brand { display: none; } }
+.pitch { width: 100%; max-width: 660px; }
+.pitch h2 { max-width: 460px; font-size: clamp(26px, 2.4vw, 36px); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.pitch ul { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+.pitch li { display: flex; align-items: flex-start; gap: 12px; }
+.pitch li svg { flex: none; margin-top: 1px; color: #5eead4; }
+.pitch strong, .pitch span { display: block; }
+.pitch strong { font-weight: 600; }
+.pitch span { color: #d5efeb; font-size: 13px; text-wrap: balance; }
+
+/* Sign-in side */
+.side { position: relative; display: grid; place-items: center; padding: 88px 24px 40px; }
+.home { position: absolute; top: 28px; left: 32px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: #334155; font-weight: 500; transition: background-color 0.15s, color 0.15s; }
+.home:hover { background: var(--teal-light); border-color: var(--accent); color: var(--accent-text); }
+.card { width: min(400px, 100%); }
+.card h1 { font-size: 28px; letter-spacing: -0.015em; }
+.intro { margin-top: -14px; margin-bottom: 8px; color: var(--muted); font-size: 15px; }
+.card form { display: grid; gap: 20px; }
+.card form > button[type='submit'] { min-height: 48px; margin-top: 4px; font-size: 15px; font-weight: 600; }
+
+.input { position: relative; }
+.input > svg { position: absolute; left: 14px; top: 15px; color: var(--muted); pointer-events: none; }
+.input input { min-height: 48px; padding-left: 44px; font-size: 15px; }
+.input:focus-within > svg { color: var(--accent-text); }
+.password input { padding-right: 50px; }
+.password button { position: absolute; right: 7px; top: 7px; }
+/* Keeps the saved-password fill in the page's own colours. */
+.input input:-webkit-autofill, .input input:-webkit-autofill:focus { -webkit-text-fill-color: var(--text); box-shadow: inset 0 0 0 48px var(--card); }
+.input input:-webkit-autofill::first-line { font-family: var(--font-poppins), 'Poppins', sans-serif; font-size: 15px; }
+
+.alert { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--error-bg); color: var(--error-text); }
+.alert svg { flex: none; margin-top: 1px; }
+.link { justify-self: center; padding: 6px 10px; border: 0; background: none; color: var(--accent-text); font-weight: 500; }
+.link:hover { text-decoration: underline; }
+.sent { display: grid; justify-items: center; gap: 14px; text-align: center; overflow-wrap: anywhere; }
+.sent > svg { color: var(--accent); }
+.sent p, .note { color: var(--muted); }
+.note { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; text-align: center; }
+
+/* Tablet and phone: the brand side becomes a header band. */
+@media (max-width: 900px) {
+  .page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .panel { padding: 18px 24px; }
+  .pitch { display: none; }
+  .side { place-items: start center; padding: 96px 24px 32px; }
+  .home { top: 20px; left: 24px; }
+}
+@media (max-width: 480px) { .side { padding: 88px 20px 28px; } .home { left: 20px; } .card h1 { font-size: 24px; } }
+@media (max-height: 640px) and (min-width: 901px) { .panel { padding: 28px 40px; } .side { padding: 72px 24px 20px; } .home { top: 16px; } }

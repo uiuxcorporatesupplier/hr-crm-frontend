@@ -1,0 +1,23 @@
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--radius-sm); font-weight: 500; white-space: nowrap; transition: background-color 0.15s; }
+.button svg { flex: none; }
+.button:disabled { opacity: 0.6; }
+.sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.primary { background: var(--accent-button); color: #fff; }
+.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.secondary { background: var(--card); border-color: #cbd5e1; color: #334155; box-shadow: var(--shadow); }
+.secondary svg { color: var(--accent-text); }
+.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-text); }
+.ghost { color: var(--accent-text); background: none; }
+.ghost:hover:not(:disabled) { background: var(--accent-light); }
+.danger { background: var(--error); color: #fff; }
+.danger:hover:not(:disabled) { background: var(--error-text); }
+.icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); }
+.icon:hover:not(:disabled) { background: var(--subtle); color: var(--text); }
+.approve, .reject { border: 1px solid; }
+.approve { border-color: #bbf7d0; background: #f0fdf4; color: var(--success-text); }
+.approve:hover:not(:disabled) { background: var(--success-bg); color: var(--success-text); }
+.reject { border-color: #fecaca; background: #fef2f2; color: var(--error-text); }
+.reject:hover:not(:disabled) { background: var(--error-bg); color: var(--error-text); }
+.icon:disabled { opacity: 0.4; }
+.spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

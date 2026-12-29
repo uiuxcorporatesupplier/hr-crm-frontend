@@ -1,0 +1,5 @@
+.page { display: grid; gap: 20px; min-width: 0; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.panel { min-width: 0; padding: 0 18px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+@media (max-width: 1050px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .stats { grid-template-columns: 1fr; gap: 10px; } .panel { padding-inline: 10px; } }

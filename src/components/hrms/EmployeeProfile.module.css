@@ -1,0 +1,4 @@
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 20px; }
+.head > div { flex: 1 1 200px; min-width: 0; }
+.head h1 { font-size: 21px; overflow-wrap: anywhere; }
+.head p { color: var(--muted); }

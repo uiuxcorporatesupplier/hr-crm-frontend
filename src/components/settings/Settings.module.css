@@ -1,0 +1,19 @@
+.logo { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.logo img { width: 88px; height: 88px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; object-fit: contain; }
+.logo > div { display: grid; gap: 8px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.checks[data-stacked] { grid-template-columns: 1fr; }
+.checks legend { padding: 0 6px; font-size: 13px; font-weight: 500; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; }
+.checks input { flex: none; width: 16px; height: 16px; margin-top: 3px; accent-color: var(--accent); }
+.checks small { display: block; font-size: 12px; color: var(--muted); }
+.link { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--subtle); font-size: 13px; overflow-wrap: anywhere; }
+.help { color: var(--muted); }
+.credentialList { display: grid; gap: 9px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); }
+.credentialList > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; }
+.credentialList dt { color: var(--muted); }
+.credentialList dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-weight: 500; }
+.credentialPassword { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.credentialPassword > span { grid-column: 1 / -1; font-weight: 500; }
+.credentialPassword input { min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }
+.credentialActions { display: flex; flex-wrap: wrap; gap: 8px; }

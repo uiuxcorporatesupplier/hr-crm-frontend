@@ -1,0 +1,9 @@
+.form { display: flex; flex-direction: column; min-height: 100%; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.full { grid-column: 1 / -1; min-width: 0; }
+.half { min-width: 0; }
+.alert { margin-bottom: 16px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--error-bg); color: var(--error-text); }
+.footer { position: sticky; bottom: -20px; display: flex; justify-content: flex-end; gap: 10px; margin: auto -20px -20px; padding: 14px 20px; background: var(--card); border-top: 1px solid var(--border); }
+.grid + .footer { margin-top: auto; }
+.form .grid { margin-bottom: 24px; }
+@media (max-width: 480px) { .half { grid-column: 1 / -1; } }

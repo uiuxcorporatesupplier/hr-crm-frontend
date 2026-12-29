@@ -1,0 +1,23 @@
+.figure { display: flex; flex-direction: column; min-width: 0; height: 100%; }
+.legend { display: flex; gap: 16px; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+.legend li, .tooltip span { display: flex; align-items: center; gap: 6px; }
+.legend i, .tooltip i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.plot { flex: 1; display: grid; grid-template-rows: minmax(174px, 1fr) auto; grid-template-columns: auto 1fr; column-gap: 10px; }
+.axis { display: flex; flex-direction: column; justify-content: space-between; margin-block: -8px; font-size: 11px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.columns { position: relative; display: flex; }
+.columns hr { position: absolute; inset-inline: 0; margin: 0; border: 0; border-top: 1px solid var(--border); }
+.column { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+.column:hover { background: rgb(15 23 42 / 0.03); }
+.stack { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 2px; width: min(28px, 60%); }
+.stack i { display: block; flex-basis: 0; min-height: 2px; }
+.stack i:first-child { border-radius: 4px 4px 0 0; }
+.labels { grid-column: 2; display: flex; margin-top: 8px; }
+.labels span { flex: 1; font-size: 11px; color: var(--muted); text-align: center; }
+.tooltip { position: absolute; bottom: calc(100% - 60px); left: 50%; z-index: 3; display: none; gap: 2px; transform: translateX(-50%); padding: 8px 10px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); font-size: 12px; white-space: nowrap; pointer-events: none; }
+.column:hover .tooltip { display: grid; }
+.bars { display: grid; gap: 14px; }
+.bars li > div:first-child { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 13px; }
+.bars small { color: var(--muted); }
+.bars strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.track { height: 8px; border-radius: 4px; background: var(--subtle); }
+.track i { display: block; height: 100%; min-width: 0; border-radius: 0 4px 4px 0; background: var(--accent); }
