@@ -1,5 +1,5 @@
 'use client';
-import { CalendarCheck, CalendarX, ChevronLeft, ChevronRight, Clock, Download, Pencil, Plane } from 'lucide-react';
+import { CalendarCheck, CalendarX, ChevronLeft, ChevronRight, Download, Pencil, Plane } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button, IconButton } from '@/components/common/Button';
