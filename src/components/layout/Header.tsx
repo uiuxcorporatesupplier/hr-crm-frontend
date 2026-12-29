@@ -11,7 +11,7 @@ import { Notifications } from './Notifications';
 import { SearchBox } from './SearchBox';
 
 export function Header({ module, navigationOpen, onMenu, onSwitch }: { module?: ModuleName; navigationOpen: boolean; onMenu: () => void; onSwitch: (m: ModuleName) => void }) {
-  const { settings, logo, modules } = useSession();
+  const { settings, logo, modules, user } = useSession();
 
   return (
     <header className={`${styles.header} no-print`}>
@@ -32,7 +32,7 @@ export function Header({ module, navigationOpen, onMenu, onSwitch }: { module?: 
       </nav>
       <div className={styles.tools}>
         {module && <SearchBox key={module} module={module} />}
-        <Notifications />
+        <Notifications disabled={user.mustChangePassword} />
       </div>
     </header>
   );

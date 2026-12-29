@@ -10,11 +10,11 @@ import { useDismiss } from './useDismiss';
 
 interface Data { items: { id: string; title: string; body: string; link: string; readAt: string | null; createdAt: string }[]; unread: number; reminders: { overdue: number; today: number } }
 
-export function Notifications() {
+export function Notifications({ disabled = false }: { disabled?: boolean }) {
   const { fmt } = useSession();
   const router = useRouter();
-  const { data, error, reload } = useApi<Data>('/notifications');
-  const extra = useApi<{id:string;title:string;link:string}[]>('/operations/reminders');
+  const { data, error, reload } = useApi<Data>(disabled ? null : '/notifications');
+  const extra = useApi<{id:string;title:string;link:string}[]>(disabled ? null : '/operations/reminders');
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useDismiss(box, open, () => setOpen(false));
@@ -26,7 +26,7 @@ export function Notifications() {
   const openItem = (n: Data['items'][number]) => { go(n.link); if (!n.readAt) void api('POST', `/notifications/${n.id}/read`).then(reload, () => undefined); };
   return (
     <div ref={box} className={styles.box}>
-      <button type="button" className={styles.bell} aria-expanded={open} aria-label={count ? `Notifications, ${count} new` : 'Notifications'} onClick={() => { setOpen((o) => !o); if (!open) { reload(); extra.reload(); } }}>
+      <button type="button" className={styles.bell} disabled={disabled} aria-expanded={open} aria-label={count ? `Notifications, ${count} new` : 'Notifications'} onClick={() => { setOpen((o) => !o); if (!open) { reload(); extra.reload(); } }}>
         <Bell size={19} aria-hidden />{count > 0 && <span>{count > 9 ? '9+' : count}</span>}
       </button>
       {open && (
