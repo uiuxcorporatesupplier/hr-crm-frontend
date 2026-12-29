@@ -38,17 +38,16 @@ function Daily({ initial }: { initial?: string }) {
       </div>
       <Loaded state={state} rows={8}>{({ summary: s, rows }) => (
         <>
-          <div className={layout.stats}>
+          <div className={layout.stats} style={{gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))'}}>
             <StatCard icon={CalendarCheck} tone="success" label="Present" value={s.present + s.halfDay} note={`${s.halfDay} half day`} />
             <StatCard icon={CalendarX} tone="error" label={date === today ? 'Not checked in' : 'Absent'} value={s.absent} />
             <StatCard icon={Plane} label="On leave" value={s.leave} />
-            <StatCard icon={Clock} tone="warning" label="Late arrivals" value={s.late} />
           </div>
           <Card flush>
             {rows.length ? <SimpleTable label="Daily attendance" head={['Employee', 'Status', 'Check in', 'Check out', { text: 'Hours', right: true }, '']}>
               {rows.map((r) => (
-                <tr key={r.employeeId}><td><Link className={cell.link} href={`/hrms/employees/${r.employeeId}`}>{r.employeeName}</Link><span className={cell.sub}>{r.employeeCode}</span></td>
-                  <td><Badge code={r.status} text={r.status === 'absent' && date === today ? 'Not checked in' : undefined} /> {r.late && <Badge code="late" tone="warning" text={`Late ${r.lateMinutes} min`} />}{r.note && <span className={cell.sub}>{r.status === 'leave' ? leaveLabel(r.note) : r.note}</span>}</td>
+                <tr key={r.employeeId}><td><Link className={cell.link} href={`/hrms/employees/${r.employeeId}`}>{r.employeeName}</Link></td>
+                  <td><Badge code={r.status} text={r.status === 'absent' && date === today ? 'Not checked in' : undefined} />{r.note && <span className={cell.sub}>{r.status === 'leave' ? leaveLabel(r.note) : r.note}</span>}</td>
                   <td>{fmt.time(r.checkInAt)}</td><td>{fmt.time(r.checkOutAt)}</td><td className={cell.right}>{formatHours(r.workedMinutes)}</td>
                   <td className={cell.right}><IconButton icon={Pencil} label={`Correct attendance of ${r.employeeName}`} onClick={() => edit(r)} /></td></tr>
               ))}
