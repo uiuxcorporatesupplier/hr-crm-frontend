@@ -22,7 +22,7 @@
 .scroll .alignRight { text-align: right; font-variant-numeric: tabular-nums; }
 .tick { width: 40px; }
 .actions { width: 1%; padding-block: 6px !important; }
-.actions > div { display: flex; justify-content: flex-end; align-items: center; gap: 2px; }
+.actions > div { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
 .skeleton { display: block; height: 14px; border-radius: 6px; background: #e9eef4; animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.5; } }
 .pager { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }

@@ -13,6 +13,18 @@
 .danger:hover:not(:disabled) { background: var(--error-text); }
 .icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); }
 .icon:hover:not(:disabled) { background: var(--subtle); color: var(--text); }
+:is(td, li) .icon:not([data-tone], [data-kind]) { background: var(--subtle); color: #475569; }
+:is(td, li) .icon:not([data-tone], [data-kind]):hover:not(:disabled) { background: var(--border); }
+:is(td, li) .icon[data-kind='view'] { background: #dbeafe; color: #1e40af; }
+:is(td, li) .icon[data-kind='view']:hover:not(:disabled) { background: #bfdbfe; }
+:is(td, li) .icon[data-kind='edit'] { background: #ccfbf1; color: #0f766e; }
+:is(td, li) .icon[data-kind='edit']:hover:not(:disabled) { background: #99f6e4; }
+:is(td, li) .icon[data-kind='archive'] { background: #fef3c7; color: #92400e; }
+:is(td, li) .icon[data-kind='archive']:hover:not(:disabled) { background: #fde68a; }
+:is(td, li) .icon[data-kind='restore'] { background: #dcfce7; color: #166534; }
+:is(td, li) .icon[data-kind='restore']:hover:not(:disabled) { background: #bbf7d0; }
+:is(td, li) .icon[data-kind='remove'] { background: #fee2e2; color: #b91c1c; }
+:is(td, li) .icon[data-kind='remove']:hover:not(:disabled) { background: #fecaca; }
 .approve, .reject { border: 1px solid; }
 .approve { border-color: #bbf7d0; background: #f0fdf4; color: var(--success-text); }
 .approve:hover:not(:disabled) { background: var(--success-bg); color: var(--success-text); }
