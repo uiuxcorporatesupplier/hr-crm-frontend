@@ -236,7 +236,7 @@ export function AttendanceImport({onSaved}:{onSaved:(date:string,id:string)=>voi
             <Button variant="ghost" icon={Download} onClick={()=>downloadText('attendance-template.csv',
               'Employee ID,Employee Name,Email,Date,Check In,Check Out,Status,Remarks\r\n')}>CSV template</Button>
           </div>
-          <p className={styles.hint}>Use DD/MM/YYYY or YYYY-MM-DD and {settings.timezone} time. Use P, A, L, HD, H or WO for status. Present and half-day rows need a check-in.</p>
+          <p className={styles.hint}>Use DD/MM/YYYY or YYYY-MM-DD and {settings.timezone} time. Punch-machine reports support P, A, L, HD, H, WO and WO-I. Present and half-day rows need a check-in.</p>
           {headers.length>0 && <details className={styles.mappingBox}>
             <summary>Map CSV columns</summary>
             <p className={styles.hint}>Leave automatic detection on for standard headings.</p>
