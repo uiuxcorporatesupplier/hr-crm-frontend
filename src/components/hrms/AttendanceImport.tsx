@@ -109,6 +109,7 @@ export function AttendanceImport({onSaved}:{onSaved:(date:string,id:string)=>voi
   const [approved,setApproved]=useState(false);
   const [dirty,setDirty]=useState(false);
   const [page,setPage]=useState(0);
+  const [sheetView,setSheetView]=useState(true);
   const [error,setError]=useState<string|null>(null);
   const [stage,setStage]=useState<Stage>('idle');
   const [progress,setProgress]=useState(0);
@@ -281,7 +282,31 @@ export function AttendanceImport({onSaved}:{onSaved:(date:string,id:string)=>voi
             <span>Correct or remove the flagged rows. Removed rows will not be imported.</span>
             <Button variant="ghost" icon={Download} onClick={()=>downloadIssues(invalid)}>Download failed rows</Button>
           </div>}
-          <div className={styles.tableWrap}>
+          <div className={styles.controls}>
+            <strong>Monthly attendance · {new Set(preview.rows.map(r=>r.employeeId??r.employeeCode)).size} employees</strong>
+            <Button variant="secondary" onClick={()=>setSheetView(!sheetView)}>{sheetView?'Edit individual records':'Monthly sheet'}</Button>
+          </div>
+          {sheetView && [...new Set(preview.rows.map(r=>r.date?.slice(0,7)).filter((m):m is string=>!!m))].sort().map(m=>{
+            const days=Array.from({length:new Date(Number(m.slice(0,4)),Number(m.slice(5)),0).getDate()},(_,i)=>String(i+1).padStart(2,'0'));
+            const groups=new Map<string,ImportRow[]>();
+            preview.rows.filter(r=>r.date?.startsWith(m)).forEach(r=>{const key=r.employeeId??r.employeeCode??r.employeeName??'Unmatched';groups.set(key,[...(groups.get(key)??[]),r]);});
+            return <div key={m} style={{overflowX:'auto',maxHeight:'65vh',border:'1px solid #dbe3ec',borderRadius:8}}>
+              <table style={{borderCollapse:'collapse',fontSize:12,width:'100%',whiteSpace:'nowrap'}}>
+                <caption style={{padding:12,fontWeight:600}}>Monthly attendance report — {m} · In / Out</caption>
+                <thead><tr><th style={{padding:8}}>Code</th><th style={{padding:8}}>Employee</th>{days.map(d=><th key={d} style={{padding:8,border:'1px solid #dbe3ec'}}>{Number(d)}</th>)}</tr></thead>
+                <tbody>{[...groups].map(([key,rows])=><tr key={key}>
+                  <td style={{padding:8,border:'1px solid #dbe3ec'}}>{rows[0].employeeCode}</td><th style={{padding:8,textAlign:'left',border:'1px solid #dbe3ec'}}>{rows[0].employeeName}</th>
+                  {days.map(d=>{const matches=rows.filter(r=>r.date===m+'-'+d);const r=matches[0];return <td key={d} style={{padding:0,border:'1px solid #dbe3ec',background:matches.some(x=>x.state==='invalid')?'#ffe4e6':'white'}}>
+                    {r?<button type="button" title={[r.employeeName,r.date,...r.messages,'Click to edit'].join(' · ')} onClick={()=>{setPage(Math.floor(preview.rows.indexOf(r)/pageSize));setSheetView(false);}} style={{border:0,background:'transparent',padding:7,minWidth:52,cursor:'pointer',font:'inherit',color:'inherit'}}>
+                      {r.checkIn||r.checkOut?<>{r.checkIn||'—'}<br/>{r.checkOut||'—'}</>:({absent:'A',day_off:'WO-I',leave:'L',holiday:'H',half_day:'HD',present:'P'}[r.status??'present'])}
+                      {matches.length>1?' ⚠':''}
+                    </button>:'—'}
+                  </td>;})}
+                </tr>)}</tbody>
+              </table>
+            </div>;
+          })}
+          {!sheetView && <div className={styles.tableWrap}>
             <table className={styles.table}>
               <caption>Editable attendance preview</caption>
               <thead><tr><th>Row</th><th>Employee</th><th>Date</th><th>In</th><th>Out</th><th>Hours</th><th>Status</th><th>Remarks</th><th>Check</th><th>Remove</th></tr></thead>
@@ -316,7 +341,8 @@ export function AttendanceImport({onSaved}:{onSaved:(date:string,id:string)=>voi
               })}</tbody>
             </table>
           </div>
-          {pages>1 && <div className={styles.controls}>
+          }
+          {!sheetView && pages>1 && <div className={styles.controls}>
             <Button variant="secondary" disabled={!page} onClick={()=>setPage(page-1)}>Previous</Button>
             <span>Page {page+1} of {pages}</span>
             <Button variant="secondary" disabled={page+1>=pages} onClick={()=>setPage(page+1)}>Next</Button>
